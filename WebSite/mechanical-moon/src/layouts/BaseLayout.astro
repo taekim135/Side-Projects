@@ -5,15 +5,16 @@ import Footer from "../components/Footer.astro";
 ---
 
 <!-- This is a sample
-layout = reusable ui structure (page template/bone)
-nav bar, footer
- -->
+  layout = reusable ui structure (page template/bone)
+  nav bar, footer
+-->
 
 <html lang="en">
   <Head/>
   <body>
-    <Nav/>   
     <main>
+      <slot name="hero"/>
+      <Nav/>
       <slot/>
     </main>
     <Footer/>
