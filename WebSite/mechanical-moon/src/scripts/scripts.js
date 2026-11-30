@@ -7,6 +7,9 @@ function Language(){
     })
 }
 
+const languageButton = document.getElementById("language")
+languageButton.addEventListener("click", Language)
+
 
 const copyEmail = async () => {
     const email = document.getElementById('email').textContent.trim();
@@ -19,6 +22,7 @@ const copyEmail = async () => {
         document.getElementById("clipboard").src = "/x.svg";
     }
 }
+
 
 const emailButton = document.getElementById('clipCopy')
 emailButton.addEventListener("click", copyEmail)
