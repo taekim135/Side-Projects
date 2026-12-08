@@ -26,3 +26,14 @@ const copyEmail = async () => {
 
 const emailButton = document.getElementById('clipCopy')
 emailButton.addEventListener("click", copyEmail)
+
+
+// --------------------------------------------------------------------------
+
+const showMenu = () => {
+    const menuStatus = document.getElementById("menu")
+    menuStatus.classList.toggle("open")
+}
+
+const menuButton = document.getElementById("menuButton")
+menuButton.addEventListener("click", showMenu)
