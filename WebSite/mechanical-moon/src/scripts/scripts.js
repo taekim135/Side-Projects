@@ -28,7 +28,6 @@ const emailButton = document.getElementById('clipCopy')
 emailButton.addEventListener("click", copyEmail)
 
 
-// --------------------------------------------------------------------------
 
 const showMenu = () => {
     const menuStatus = document.getElementById("menu")
