@@ -91,30 +91,33 @@ const withdrawMoney = async (amount, userID, accountNum) => {
 }
 
 const transferMoney = async (amount, userID, FromAccountNum, ToAccountNum) => {
-    const fromAccount = await fetchAccount(FromAccoFromAccountNumunt, userID)
 
-    if(fromAccount.balanceCents <= BigInt(amount) || amount <= 0) throw new Error
-                            ("Withdraw Failed - Not Enough Balance or Invalid amount")
+    if (FromAccountNum == ToAccountNum) 
+        throw new Error ("Transfer Failed - Cannot transfer to the same account")
 
+    // fetchAccount already validates ownership
+    const fromAccount = await fetchAccount(FromAccountNum, userID)
+
+    // overdraft
     if(fromAccount.balanceCents <= BigInt(amount) || amount <= 0) throw new Error
                             ("Withdraw Failed - Not Enough Balance or Invalid amount")
     
     
-    const toAccount = await 
+    // the sender does not need to own the To account
+    // can't reuse fetchAccount since it checks ownership
+    // findUnique will do existance only
+    // 12/11 -> finish transaction
+    const toAccount = await prisma.account.findUnique({ where: {accountNumber: ToAccountNum}})
+    if (!toAccount) throw new Error("Recipient's account not found")
 
     // how do you prevent overdraft under concurrent requests?"). 
     // like if there were 2 withdraws at the same time @same account (race condition)
     // The real-world answer is doing the check inside the transaction with a row lock (SELECT ... FOR UPDATE), 
     // or relying on the DB constraint to fail the transaction (latter used in this project)
-
+    // Below is the actual transfer process
     const result = await prisma.$transaction(async (tx) => {
-
-        // since balanceCents is BigInt
-        // amount is in regular number
-        // if problem, use BigInt(amount)
-        // 9/27 -> global conversion used
-
-        const updatedAcc = await tx.account.update({
+        
+        const updatedFromAcc = await tx.account.update({
                                 where: {
                                     accountNumber: accountNum
                                 },
@@ -123,21 +126,31 @@ const transferMoney = async (amount, userID, FromAccountNum, ToAccountNum) => {
                                 }
                             })
 
+        const updatedToAcc = await tx.account.update({
+                                where: {
+                                    accountNumber: accountNum
+                                },
+                                data: {
+                                    balanceCents: {increment: amount}
+                                }
+                            })
+
+
         const updatedTrans = await tx.transaction.create({
             data:{
-                toAccountId: null,
-                fromAccountId: updatedAcc.id,
+                toAccountId: updatedToAcc.id,
+                fromAccountId: updatedFromAcc.id,
                 amountCents: amount,
-                type: "withdrawal",
+                type: "transfer",
                 status: "completed"
             }
         })
     
-        return {account: updatedAcc, transaction: updatedTrans}
+        return {account: updatedFromAcc, transaction: updatedTrans}
     })
 
     return result
 }
 
 
-module.exports = {depositMoney,withdrawMoney, transferMoney}
+module.exports = {depositMoney, withdrawMoney, transferMoney}
