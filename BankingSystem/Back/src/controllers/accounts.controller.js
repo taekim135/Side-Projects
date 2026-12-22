@@ -4,9 +4,9 @@ const accountService = require("../services/accounts.service")
 
 const getAccount = async (request,response) => {
     const {id} = request.user
-    const accoutnNum = request.params.accoutnNum
+    const accountNum = request.params.accountNum
 
-    const result = await accountService.fetchAccount(accoutnNum, id)
+    const result = await accountService.fetchAccount(accountNum, id)
     response.status(200).send(result)
 }
 

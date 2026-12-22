@@ -14,7 +14,7 @@ accountRouter.get("/", tokenExtractor, userExtractor, getAccounts)
 accountRouter.post("/", tokenExtractor, userExtractor, createAccount)
 
 
-accountRouter.get("/:id", tokenExtractor, userExtractor, getAccount)
+accountRouter.get("/:accountNum", tokenExtractor, userExtractor, getAccount)
 
 
 module.exports = {accountRouter}
