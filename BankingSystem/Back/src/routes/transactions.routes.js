@@ -4,14 +4,14 @@
 // /api/transactions/
 
 const transactionRouter = require("express").Router()
-const {makeDeposit, makeWithDraw} = require("../controllers/transactions.controller")
+const {makeDeposit, makeWithDraw, makeTransfer} = require("../controllers/transactions.controller")
 const {tokenExtractor, userExtractor} = require("../middleware/middleware")
 
 
 // route requests to wherever needed
 transactionRouter.post("/deposit", tokenExtractor, userExtractor, makeDeposit)
 transactionRouter.post("/withdraw", tokenExtractor, userExtractor, makeWithDraw)
-//transactionRouter.get("/:accountID", tokenExtractor, userExtractor, makeTransfer)
+transactionRouter.post("/transfer", tokenExtractor, userExtractor, makeTransfer)
 
 
 module.exports = {transactionRouter}

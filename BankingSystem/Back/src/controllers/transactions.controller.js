@@ -1,3 +1,4 @@
+const { response } = require("express")
 const transactionService = require("../services/transactions.service")
 
 // api handler functions
@@ -19,4 +20,13 @@ const makeWithDraw = async (request,response) => {
     response.status(200).send(result)
 }
 
-module.exports = {makeDeposit, makeWithDraw}
+const makeTransfer = async (request,response) => {
+    const {id} = request.user
+    const {fromAccountNum, toAccountNum, amount} = request.body
+
+    const result = await transactionService.transferMoney
+                            (amount, id, fromAccountNum, toAccountNum)
+    response.status(200).send(result)
+}
+
+module.exports = {makeDeposit, makeWithDraw, makeTransfer}
