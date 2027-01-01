@@ -3,7 +3,7 @@ const { fetchAccount } = require("./accounts.service")
 
 
 const depositMoney = async (amount, userID, accountNum) => {
-    if (amount <= 0) throw new Error("Deposit failed - Invalid Amount")
+    if (amount <= 0 || typeof amount === "string") throw new Error("Deposit failed - Invalid Amount")
     
         // not sure if i'm meant to use this var
         // validation all inside fetchAccount method already
@@ -49,7 +49,7 @@ const depositMoney = async (amount, userID, accountNum) => {
 const withdrawMoney = async (amount, userID, accountNum) => {
     const targetAccount = await fetchAccount(accountNum, userID)
 
-    if(targetAccount.balanceCents <= BigInt(amount) || amount <= 0) throw new Error
+    if(targetAccount.balanceCents < BigInt(amount) || amount <= 0) throw new Error
                             ("Withdraw Failed - Not Enough Balance or Invalid amount")
 
 
