@@ -27,6 +27,8 @@ const fetchAll = async (userID) => {
 
 const openAccount = async (userId, accountType) => {
 
+    
+
     const account = await prisma.account.create({
         data: {
             userId,
