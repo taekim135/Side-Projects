@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist-ssr
 *.local
+Register User.png
 
 # Editor directories and files
 .vscode/*
