@@ -25,10 +25,20 @@ const errorHandler = (error, request, response, next) => {
 }
 
 const requestLogger = (request, response, next) => {
+
+    const SENSITIVE = ["password", "confirmPW"]
+    const filteredBody = { ...request.body } 
+
+    for (const word of SENSITIVE){
+        if (word in filteredBody){
+            filteredBody[word] = "*****"
+        }
+    }
+
     logger.info('----------')
     logger.info('Method:', request.method)
     logger.info('Path:  ', request.path)
-    logger.info('Body:  ', request.body)
+    logger.info('Body:  ', filteredBody)
     logger.info('----------')
     next()
 }
@@ -67,9 +77,14 @@ const userExtractor = async (request, response, next) => {
     if (!decodedToken?.id){
         return response.status(401).send({ErrorInUserExtractor: "User ID not Found in the request"})
     }
+
     request.user = await prisma.user.findUnique({
         where: {id: decodedToken.id}
     })
+
+    if (!request.user){
+        response.status(401).send({UserNotFound: "The user does not exist"})
+    }
     next()
 }
 
