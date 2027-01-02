@@ -83,8 +83,14 @@ const userExtractor = async (request, response, next) => {
     })
 
     if (!request.user){
-        response.status(401).send({UserNotFound: "The user does not exist"})
+        return response.status(401).send({UserNotFound: "The user does not exist"})
     }
+
+    
+    if (!request.user.isActive){
+            return response.status(401).send({UserNotActive: "The user is not active"}) 
+    }
+
     next()
 }
 

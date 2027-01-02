@@ -41,13 +41,15 @@ const registerUser = async (email, password, fullname) => {
 const loginUser = async (email, password) => {
     const userFound = await prisma.user.findUnique({
         where: { email },
-        select: { fullname:true, id: true, email: true, hashPW: true },
+        select: { fullname:true, id: true, email: true, hashPW: true, isActive:true },
     });
 
     if (!userFound) throw new Error("Incorrect email or password")
 
     const correctPW = await bcrypt.compare(password, userFound.hashPW) 
     if (!correctPW) throw new Error("Incorrect email or password")
+
+    if (!userFound.isActive) throw new Error("This user is inactive")
 
     const userToken = {
         name: userFound.fullname,
